@@ -1,13 +1,41 @@
 # JobLevel: dự đoán cấp bậc công việc (`career_level`)
 
-Từ `title`, `location`, `description`, `function`, `industry` của một tin tuyển dụng, dự đoán cấp bậc công việc.
-Có app web demo (Flask) để thử dự đoán.
+**JobLevel** là project học máy dự đoán **cấp bậc của một vị trí tuyển dụng** (chuyên viên, quản lý, trưởng bộ phận,
+giám đốc) chỉ từ nội dung tin đăng. Project gồm quy trình huấn luyện đầy đủ và một app web để thử dự đoán.
+
+## Giới thiệu
+
+**Bài toán.** Một tin tuyển dụng thường không ghi rõ vị trí này thuộc cấp bậc nào. Project này học từ các tin đã được
+gán nhãn để đoán cấp bậc (`career_level`) của tin mới, giúp phân loại, lọc và so sánh tin tuyển dụng nhanh hơn.
+
+**Dữ liệu.** Khoảng 8.000 tin tuyển dụng, mỗi tin có 5 thông tin đầu vào: `title` (tiêu đề), `description` (mô tả),
+`location` (địa điểm), `function` (lĩnh vực), `industry` (ngành). Nhãn gồm 6 cấp bậc nhưng **rất mất cân bằng**:
+lớp lớn nhất có hơn 4.000 tin, còn lớp nhỏ nhất chỉ có 4 tin. Vì vậy project gộp các lớp quá hiếm vào lớp gần nghĩa
+(xem phần "Xử lý lớp hiếm") và chấm điểm bằng macro F1 thay vì chỉ accuracy.
+
+**Cách làm.**
+1. Biến văn bản thành số: TF-IDF cho `title`, `description`, `industry`; One-Hot cho `location`, `function`.
+2. Chọn lọc đặc trưng bằng chi-squared (giữ lại top X% đặc trưng liên quan nhất).
+3. Tìm siêu tham số bằng `RandomizedSearchCV`, rồi so sánh 4 mô hình bằng cross-validation:
+   RandomForest, XGBoost, LightGBM và LogisticRegression.
+4. Chọn mô hình tốt nhất theo điểm cross-validation (không chọn theo tập test để tránh rò rỉ), lưu vào `model/model.pkl`
+   và xuất `classification_report` của từng mô hình làm dẫn chứng.
+
+**App web (Flask).** Dán một tin tuyển dụng, hoặc tải lên file Excel/CSV chứa hàng trăm tin, app trả về cấp bậc dự đoán
+kèm độ tin cậy trên một **thang cấp bậc** trực quan. Có chế độ sáng/tối và lịch sử các lần dự đoán.
+
+**Công nghệ.** Python, pandas, scikit-learn, XGBoost, LightGBM, matplotlib, Flask.
 
 ## 1. Cài đặt
+
+Cần **Python 3.12 trở lên**. Các thư viện đã ghim đúng phiên bản trong `requirements.txt`:
 
 ```bash
 pip install -r requirements.txt
 ```
+
+Nếu `pip` báo xung đột phiên bản trên máy bạn, có thể nới lỏng bằng cách đổi `==` thành `>=`
+(code cần tối thiểu scikit-learn 1.4 và matplotlib 3.9).
 
 ## 2. Trình tự chạy code
 
@@ -46,8 +74,11 @@ App có hai tab:
   Kết quả hiện thành **thang cấp bậc**: điểm đánh dấu vàng leo lên bậc được dự đoán, mỗi bậc có thanh xác suất.
 - **Cả danh sách**: tải lên file `.csv`, `.xlsx` hoặc `.ods` (tối đa 1000 dòng), app dự đoán cho từng dòng và hiện
   thống kê số tin theo từng cấp bậc, bảng kết quả (lọc được theo cấp bậc), nút **tải kết quả về `.csv`**.
-  Bấm vào một dòng để xem chi tiết trên thang cấp bậc. Nút "Tải file mẫu" cho file đúng định dạng,
+  Bấm vào một dòng để xem chi tiết trên thang cấp bậc. Nút "Tải file mẫu Excel" (hoặc CSV) cho file đúng định dạng kèm sheet hướng dẫn,
   nút "Chạy thử với 10 ví dụ mẫu" để thử ngay.
+
+Muốn thử với nhiều dữ liệu: chạy `python make_sample_xlsx.py` để tạo `joblevel_300_tin.xlsx` (300 tin thật lấy từ tập test,
+kèm cột `career_level` là cấp bậc thật để đối chiếu; app bỏ qua cột này).
 
 File tải lên cần có dòng tiêu đề, cột bắt buộc là `title`, `description`; các cột `location`, `function`, `industry`
 không bắt buộc. Dòng thiếu tiêu đề hoặc mô tả sẽ bị bỏ qua và được báo lại.
@@ -64,6 +95,8 @@ Ngoài ra có kiểm tra ô nhập, đếm từ, phím tắt `Ctrl + Enter`, l�
 ├── app.py                     # app web demo (Flask)
 ├── templates/index.html       # giao diện của app (HTML + CSS + JS trong 1 file)
 ├── predict.py                 # nạp model và dự đoán (app.py dùng file này)
+├── template_file.py           # tạo file Excel mẫu cho tab "Cả danh sách"
+├── make_sample_xlsx.py        # tạo file Excel ~300 tin (lấy từ tập test) để thử dự đoán hàng loạt
 │
 ├── data_utils.py              # đọc/làm sạch/chia dữ liệu, lưu bảng, lưu ảnh, đường dẫn
 ├── model_config.py            # 4 mô hình + siêu tham số + cách gộp nhãn hiếm
