@@ -21,10 +21,10 @@ lớp lớn nhất có hơn 4.000 tin, còn lớp nhỏ nhất chỉ có 4 tin. 
 4. Chọn mô hình tốt nhất theo điểm cross-validation (không chọn theo tập test để tránh rò rỉ), lưu vào `model/model.pkl`
    và xuất `classification_report` của từng mô hình làm dẫn chứng.
 
-**App web (Flask).** Dán một tin tuyển dụng, hoặc tải lên file Excel/CSV chứa hàng trăm tin, app trả về cấp bậc dự đoán
+**App web (Flask):** Dán một tin tuyển dụng, hoặc tải lên file Excel/CSV chứa hàng trăm tin, app trả về cấp bậc dự đoán
 kèm độ tin cậy trên một **thang cấp bậc** trực quan. Có chế độ sáng/tối và lịch sử các lần dự đoán.
 
-**Công nghệ.** Python, pandas, scikit-learn, XGBoost, LightGBM, matplotlib, Flask.
+**Thư viện:** Python, pandas, scikit-learn, XGBoost, LightGBM, matplotlib, Flask.
 
 ## 1. Cài đặt
 
