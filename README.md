@@ -5,15 +5,15 @@ giám đốc) chỉ từ nội dung tin đăng. Project gồm quy trình huấn 
 
 ## Giới thiệu
 
-**Bài toán.** Một tin tuyển dụng thường không ghi rõ vị trí này thuộc cấp bậc nào. Project này học từ các tin đã được
+**Bài toán:** Một tin tuyển dụng thường không ghi rõ vị trí này thuộc cấp bậc nào. Project này học từ các tin đã được
 gán nhãn để đoán cấp bậc (`career_level`) của tin mới, giúp phân loại, lọc và so sánh tin tuyển dụng nhanh hơn.
 
-**Dữ liệu.** Khoảng 8.000 tin tuyển dụng, mỗi tin có 5 thông tin đầu vào: `title` (tiêu đề), `description` (mô tả),
+**Dữ liệu:** Khoảng 8.000 tin tuyển dụng, mỗi tin có 5 thông tin đầu vào: `title` (tiêu đề), `description` (mô tả),
 `location` (địa điểm), `function` (lĩnh vực), `industry` (ngành). Nhãn gồm 6 cấp bậc nhưng **rất mất cân bằng**:
 lớp lớn nhất có hơn 4.000 tin, còn lớp nhỏ nhất chỉ có 4 tin. Vì vậy project gộp các lớp quá hiếm vào lớp gần nghĩa
 (xem phần "Xử lý lớp hiếm") và chấm điểm bằng macro F1 thay vì chỉ accuracy.
 
-**Cách làm.**
+**Cách làm:**
 1. Biến văn bản thành số: TF-IDF cho `title`, `description`, `industry`; One-Hot cho `location`, `function`.
 2. Chọn lọc đặc trưng bằng chi-squared (giữ lại top X% đặc trưng liên quan nhất).
 3. Tìm siêu tham số bằng `RandomizedSearchCV`, rồi so sánh 4 mô hình bằng cross-validation:
